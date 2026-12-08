@@ -64,5 +64,10 @@ export default Alchemy.Stack(
       name: 'AUTH_TOKEN',
       value: yield* Config.Redacted('AUTH_TOKEN'),
     })
+    yield* GitHub.Secret('slack-webhook-url', {
+      ...githubRepository,
+      name: 'SLACK_WEBHOOK_URL',
+      value: yield* Config.Redacted('SLACK_WEBHOOK_URL'),
+    })
   }),
 )

@@ -28,10 +28,13 @@ export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
       )
       const onStale = yield* Alchemy.makeCallback(
         'stale',
-        Effect.fn(function* () {
-          yield* Effect.log(`Monitor stale`)
-          yield* stateStore.update(_ => ({ ..._, stale: true }))
-        }),
+        Effect.fn(
+          function* () {
+            yield* Effect.log(`Monitor stale`)
+            yield* stateStore.update(_ => ({ ..._, stale: true }))
+          },
+          Effect.catchTags({ SchemaError: Effect.die }),
+        ),
       )
       return MonitorDORpc.toLayer({
         getState: () =>
@@ -74,7 +77,7 @@ export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
             }),
           ),
       })
-    })
+    }).pipe(Effect.provide(Cloudflare.DurableObjectCallbacks))
   }),
 ) {}
 

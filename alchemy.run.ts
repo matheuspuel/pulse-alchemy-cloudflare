@@ -3,6 +3,7 @@ import * as Cloudflare from '@alchemy.run/cloudflare'
 import * as Alchemy from 'alchemy'
 import { Effect, Layer } from 'effect'
 import { Database } from './src/database'
+import { OperationsAlerting } from './src/observability'
 import Worker from './src/worker'
 
 export default Alchemy.Stack(
@@ -24,6 +25,7 @@ export default Alchemy.Stack(
       },
     })
     const database = yield* Database
+    yield* OperationsAlerting
     return {
       workerUrl: worker.url,
       webUrl: web.url,

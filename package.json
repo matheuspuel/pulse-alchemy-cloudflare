@@ -22,16 +22,16 @@
   "packageManager": "pnpm@12.21.0",
   "type": "module",
   "dependencies": {
-    "@alchemy.run/axiom": "2.0.0-beta.87",
-    "@alchemy.run/cloudflare": "2.0.0-beta.87",
-    "@effect/platform-node": "^4.1.4",
-    "alchemy": "2.0.0-beta.87",
-    "effect": "^4.1.4"
+    "@alchemy.run/axiom": "2.0.0-beta.88",
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@effect/platform-node": "^4.2.1",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "^4.2.1"
   },
   "devDependencies": {
-    "@alchemy.run/github": "2.0.0-beta.87",
-    "@alchemy.run/test": "2.0.0-beta.87",
-    "@effect/vitest": "^4.1.4",
+    "@alchemy.run/github": "2.0.0-beta.88",
+    "@alchemy.run/test": "2.0.0-beta.88",
+    "@effect/vitest": "^4.2.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"
