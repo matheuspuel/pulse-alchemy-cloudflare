@@ -36,7 +36,7 @@ export const OperationsAlerting = Effect.gen(function* () {
     type: 'MatchEvent',
     aplQuery: `['pulse-traces']
 | where ['resource.custom']['alchemy.stage'] == "${stack.stage}"
-| where isnotnull(error)`,
+| where isnotempty(column_ifexists("error", ""))`,
     intervalMinutes: 1,
     rangeMinutes: 1,
     notifierIds: [slack.id],

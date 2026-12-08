@@ -26,7 +26,7 @@ flowchart LR
   Cron["Cron trigger<br/>every minute"] -- due monitors --> D1[("D1")]
 ```
 
-Every minute a cron handler finds the monitors that are due and enqueues one message per check. The queue consumer runs the HTTP check, writes the result to D1 and passes it to that monitor's Durable Object. The object decides whether the status changed and sends one alert per change. The consumer also publishes the result to a hub object, which pushes it to every open dashboard over WebSockets.
+Every minute a cron handler finds the monitors that are due and enqueues one message per check. The queue consumer runs the HTTP check, writes the result to D1 and passes it to that monitor's Durable Object. The object decides whether the status changed and schedules a Slack alert per change. The consumer also publishes the result to a hub object, which pushes it to every open dashboard over WebSockets.
 
 | Piece        | Job in Pulse                                                             |
 | ------------ | ------------------------------------------------------------------------ |

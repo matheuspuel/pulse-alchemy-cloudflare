@@ -189,7 +189,11 @@ export default Cloudflare.Worker(
                 ...checkResult,
                 monitorId: data.monitor.id,
               })
-              yield* monitorStub.recordResult(checkResult)
+              yield* monitorStub.recordResult({
+                result: checkResult,
+                monitorId: data.monitor.id,
+                monitorUrl: data.monitor.url,
+              })
               const state = yield* monitorStub.getState()
               yield* hubDO.getByName('default').broadcast(
                 yield* MonitorEvent.toJsonEncoded({

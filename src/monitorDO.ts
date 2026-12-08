@@ -2,6 +2,7 @@ import * as Cloudflare from '@alchemy.run/cloudflare'
 import * as Alchemy from 'alchemy'
 import { Array, DateTime, Duration, Effect, Schema } from 'effect'
 import { Rpc, RpcGroup } from 'effect/rpc'
+import { Slack } from './slack'
 import { CheckResult } from './types/Check'
 import { Incident } from './types/Incident'
 import { MonitorState } from './types/Monitor'
@@ -9,7 +10,13 @@ import { MonitorState } from './types/Monitor'
 export class MonitorDORpc extends RpcGroup.make(
   Rpc.make('getState', { success: MonitorState }),
   Rpc.make('getIncidents', { success: Schema.Array(Incident) }),
-  Rpc.make('recordResult', { payload: CheckResult }),
+  Rpc.make('recordResult', {
+    payload: Schema.Struct({
+      result: CheckResult,
+      monitorId: Schema.String,
+      monitorUrl: Schema.String,
+    }),
+  }),
 ) {}
 
 export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
@@ -19,12 +26,19 @@ export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
     const durableState = yield* Cloudflare.DurableObjectState
     const stateStore = yield* StateStore
     const incidentStore = yield* IncidentStore
+    const slack = yield* Slack
     return Effect.gen(function* () {
       const onNotification = yield* Alchemy.makeCallback(
         'notification',
-        Effect.fn(function* (status: string) {
-          yield* Effect.log(`Status changed: ${status}`)
-        }),
+        Effect.fn(function* (notification: {
+          status: string
+          monitorId: string
+          monitorUrl: string
+        }) {
+          yield* slack.send(
+            `Monitor ${notification.monitorId} (${notification.monitorUrl}) is ${notification.status}`,
+          )
+        }, Effect.orDie),
       )
       const onStale = yield* Alchemy.makeCallback(
         'stale',
@@ -43,7 +57,7 @@ export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
           incidentStore
             .get()
             .pipe(Effect.catchTags({ SchemaError: Effect.die })),
-        recordResult: result =>
+        recordResult: ({ result, monitorId, monitorUrl }) =>
           Effect.gen(function* () {
             const state = yield* stateStore.get()
             const outcome = step({
@@ -61,7 +75,14 @@ export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
             if (outcome.transition) {
               yield* onNotification.schedule(
                 DateTime.formatIso(result.scheduledTime),
-                { payload: outcome.transition, after: 0 },
+                {
+                  payload: {
+                    status: outcome.transition,
+                    monitorId,
+                    monitorUrl,
+                  },
+                  after: 0,
+                },
               )
             }
             yield* onStale.schedule('stale', {
@@ -78,7 +99,7 @@ export default class MonitorDO extends Cloudflare.RpcDurableObject<MonitorDO>()(
           ),
       })
     }).pipe(Effect.provide(Cloudflare.DurableObjectCallbacks))
-  }),
+  }).pipe(Effect.provide(Slack.Default)),
 ) {}
 
 export const step = (args: {
